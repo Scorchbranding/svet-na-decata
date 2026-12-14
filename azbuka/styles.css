@@ -51,4 +51,4 @@ footer{padding:26px 0 30px;color:var(--muted);font-size:14px;text-align:center}
 .muted{color:var(--muted)}.center{text-align:center}
 @media(min-width:820px){body{padding-bottom:0}.sticky{display:none}h1{font-size:50px}.hero .grid{grid-template-columns:1.05fr 1fr;align-items:center}header.hero{padding:40px 0 24px}
 .gallery{grid-template-columns:repeat(4,1fr)}.inside,.ben{grid-template-columns:1fr 1fr}.steps{grid-template-columns:repeat(3,1fr)}.facts{grid-template-columns:repeat(4,1fr)}.btn{max-width:440px}.buy .btn{margin:0 auto}h2{font-size:34px}}
-@media(min-width:820px){.mob-hero{display:none}.desk-hero{background:url(/img/hero.png) center/contain no-repeat;min-height:430px}}
+@media(min-width:820px){.mob-hero{display:none}.desk-hero{background:url(/azbuka/img/hero.png) center/contain no-repeat;min-height:430px}}
