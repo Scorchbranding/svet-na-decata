@@ -1,5 +1,5 @@
 (function () {
-  var CONTENT_NAME = "652 комбинации — PDF + Печатена (BF 999)";
+  var CONTENT_NAME = "652 комбинации — PDF + Печатена (NY 999)";
   var offer = null;
   var viewSent = false;
   var countTimer = null;
@@ -53,8 +53,8 @@
     return stored;
   }
 
-  function regularHref() {
-    return "/" + (location.search || "") + "#naracka";
+  function regularHref(data) {
+    return (data && data.closedHref) || "https://svetnadecata.com/#naracka";
   }
 
   function cookieValue(name) {
@@ -149,7 +149,7 @@
         el.textContent = inBar ? "Нарачај" : (data.ctaLabel || "Нарачај за 999 ден.");
         el.setAttribute("href", "#naracka");
       } else if (!el.classList.contains("bf-sale")) {
-        el.href = regularHref();
+        el.href = regularHref(data);
         el.textContent = data.closedCta || "Кон редовната понуда";
       }
     });
@@ -165,7 +165,7 @@
       if (data.regularLabel) setGroup("price", data.regularLabel);
       setGroup("closed-title", data.closedTitle || "Понудата заврши.");
       setGroup("closed-copy", data.closedCopy || "");
-      var href = regularHref();
+      var href = regularHref(data);
       document.querySelectorAll('[data-bf="regular-link"]').forEach(function (el) {
         el.href = href;
         var inBar = el.parentElement && el.parentElement.classList.contains("mobile-bar");
@@ -223,8 +223,9 @@
           selling: false,
           phase: "ended",
           closedTitle: "Понудата заврши.",
-          closedCopy: data.closedCopy || "Понудата за Black Friday заврши. Печатената книга + PDF сега е по редовна цена на почетната.",
-          closedCta: data.closedCta || "Кон редовната понуда"
+          closedCopy: data.endedCopy || data.closedCopy || "Новогодишниот попуст заврши. Печатената книга + PDF сега е по редовна цена на почетната.",
+          closedCta: data.closedCta || "Кон редовната понуда",
+          closedHref: data.closedHref || "https://svetnadecata.com/#naracka"
         }));
       }
     }
@@ -276,7 +277,7 @@
     event.preventDefault();
     showError("");
     if (offer && offer.selling === false) {
-      showError(offer.closedCopy || "Понудата за Black Friday не е активна.");
+      showError(offer.closedCopy || offer.endedCopy || "Новогодишниот попуст не е активен.");
       return;
     }
     var honey = form.querySelector('[name="hp_leave_blank"]');
@@ -344,7 +345,7 @@
         try {
           sessionStorage.setItem("order", JSON.stringify({
             id: "bf",
-            name: "PDF + Печатена (BF 999)",
+            name: "PDF + Печатена (NY 999)",
             price: body && body.price ? body.price : 999,
             label: body && body.label ? body.label : "999 ден.",
             buyer: data.name.split(" ")[0],

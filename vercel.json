@@ -15,6 +15,16 @@
       "source": "/azbuka/",
       "destination": "/azbuka",
       "permanent": false
+    },
+    {
+      "source": "/novogodisen-popust",
+      "destination": "/black-friday",
+      "permanent": false
+    },
+    {
+      "source": "/novogodisen-popust/",
+      "destination": "/black-friday",
+      "permanent": false
     }
   ],
   "rewrites": [

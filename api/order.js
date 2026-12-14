@@ -8,14 +8,15 @@ const {
   PRODUCT_NAME,
   CATALOG_VARIANT,
   doorNotice,
-  sourceUrlFrom
+  sourceUrlFrom,
+  OFFER
 } = require("../lib/black-friday");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { error: "Методот не е дозволен." });
   try {
     const body = await readBody(req);
-    // plan "bf" is the Black Friday bundle only. pdf / print / komplet are unchanged.
+    // plan "bf" is the promo bundle (printed book + PDF at 999). pdf / print / komplet are unchanged.
     const bfOrder = isBlackFridayPlan(body && body.plan);
     const parsed = bfOrder ? parseBlackFridayOrder(body) : parseOrder(body);
     if (parsed.error) return json(res, parsed.ignored ? 200 : 400, { error: parsed.error });
@@ -40,8 +41,8 @@ module.exports = async function handler(req, res) {
       eventId: eventId
     });
     if (bfOrder) {
-      payload.productTitle = "652 комбинации (BF 999)";
-      payload.extraFields = { "Понуда": "BF 999", "Достава": "+170 ден." };
+      payload.productTitle = "652 комбинации (" + OFFER.tag + ")";
+      payload.extraFields = { "Понуда": OFFER.tag, "Достава": "+" + OFFER.delivery + " ден." };
     }
     const sent = await notifySeller(payload);
     await sendOrderConfirmation(payload);
