@@ -16,6 +16,11 @@
       "destination": "/azbuka",
       "permanent": false
     },
+    { "source": "/meni-1-3/", "destination": "/meni-1-3", "permanent": false },
+    { "source": "/semejno-meni/", "destination": "/semejno-meni", "permanent": false },
+    { "source": "/zbogum-peleni/", "destination": "/zbogum-peleni", "permanent": false },
+    { "source": "/igri-doma/", "destination": "/igri-doma", "permanent": false },
+    { "source": "/uzhina/", "destination": "/uzhina", "permanent": false },
     {
       "source": "/novogodisen-popust",
       "destination": "/black-friday",

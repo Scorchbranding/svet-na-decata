@@ -1,5 +1,6 @@
 const { json, stripeRequest, PLANS, denarLabel, isForeignSession } = require("../lib/orders");
 const { recordPaidSession } = require("../lib/recordPaid");
+const { sessionView } = require("../lib/guides");
 
 function sessionId(req) {
   const fromQuery = req.query && (req.query.session_id || req.query.sessionId);
@@ -20,6 +21,14 @@ module.exports = async function handler(req, res) {
   try {
     const session = await stripeRequest("checkout/sessions/" + id, null, "GET");
     const foreign = isForeignSession(session); // another site's session: show nothing, record nothing
+    const guideView = foreign ? null : sessionView(session);
+    if (guideView) {
+      const recorded = await recordPaidSession(session);
+      const alekstonError = !recorded.ok && !recorded.already
+        ? (recorded.error || "Alekston не ја прими нарачката.")
+        : "";
+      return json(res, 200, Object.assign({}, guideView, { alekston: alekstonError ? "failed" : "ok" }));
+    }
     const plan = foreign ? null : PLANS[session.metadata && session.metadata.plan] || null;
     const paid = !foreign && session.payment_status === "paid";
     const name = (session.metadata && session.metadata.customer_name) || "";

@@ -46,18 +46,28 @@
       var sessionId = params.get("session_id") || "";
       var orderId = params.get("order") || "";
       var orderToken = params.get("t") || "";
+      var product = params.get("product") || "";
+      var titles = {
+        "meni-1-3": "Мени за мало дете",
+        "semejno-meni": "Што да зготвам денес?",
+        "zbogum-peleni": "Збогум пелени",
+        "igri-doma": "Што да правиме денес?",
+        "uzhina": "200 комбинации за ужина"
+      };
       if (orderId && orderToken) {
-        if (!/^[A-Za-z0-9_-]{8,80}$/.test(orderId) || !/^[a-f0-9]{64}$/.test(orderToken)) {
+        if (!/^[A-Za-z0-9_-]{8,80}$/.test(orderId) || !/^[a-f0-9]{64}$/.test(orderToken) || (product && !titles[product])) {
           title.textContent = "Линкот не е целосен.";
           lead.textContent = "Отвори ја пораката од е-поштата и притисни го линкот за симнување.";
           return;
         }
+        var book = titles[product] || "652 комбинации";
         title.textContent = "Потврда за нарачката";
-        lead.textContent = "Пратката е испорачана. Кликни за да го симнеш PDF-от.";
+        lead.textContent = "Пратката за " + book + " е испорачана. Кликни за да го симнеш PDF-от.";
         steps.innerHTML = "<div><strong>1</strong><span>Кликни за да го симнеш PDF-от.</span></div>"
           + "<div><strong>2</strong><span>Линкот останува активен. Можеш да го отвориш повторно од е-поштата.</span></div>";
         download.hidden = false;
-        download.href = "/api/download?order=" + encodeURIComponent(orderId) + "&t=" + encodeURIComponent(orderToken);
+        download.href = "/api/download?order=" + encodeURIComponent(orderId) + "&t=" + encodeURIComponent(orderToken)
+          + (product ? "&product=" + encodeURIComponent(product) : "");
         return;
       }
       if (!sessionId) {
@@ -69,13 +79,14 @@
         .then(function (response) { return response.json(); })
         .then(function (order) {
           var planId = order && (order.id || order.plan);
-          if (!order || !order.paid || (planId !== "pdf" && planId !== "komplet")) {
+          var digital = order && (order.digital === true || planId === "pdf" || planId === "komplet");
+          if (!order || !order.paid || !digital) {
             title.textContent = "Овој линк не носи PDF.";
             lead.textContent = "Линкот е за платена нарачка со дигитална верзија.";
             return;
           }
           title.textContent = "Потврда за нарачката";
-          lead.textContent = (order.name || "652 комбинации") + " · " + (order.label || "") + ".";
+          lead.textContent = (order.productTitle || order.name || "652 комбинации") + " · " + (order.label || "") + ".";
           steps.innerHTML = "<div><strong>1</strong><span>Кликни за да го симнеш PDF-от.</span></div>"
             + "<div><strong>2</strong><span>Провери ја и е-поштата. Линкот останува активен.</span></div>";
           download.hidden = false;

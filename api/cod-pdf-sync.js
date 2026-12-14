@@ -125,11 +125,15 @@ async function runCodPdfSync(options) {
       continue;
     }
     try {
-      const body = deliveryPdfBody({ name: row.name, downloadUrl: downloadLink(row.id, env.PDF_LINK_SECRET) });
+      const body = deliveryPdfBody({
+        name: row.name,
+        productTitle: row.productTitle || "",
+        downloadUrl: downloadLink(row.id, env.PDF_LINK_SECRET, row.product || "")
+      });
       await options.send({
         from: DEFAULT_FROM,
         to: row.email,
-        subject: DELIVERY_SUBJECT,
+        subject: row.productTitle ? ("Линк за PDF — " + row.productTitle) : DELIVERY_SUBJECT,
         text: body.text,
         html: body.html
       });
