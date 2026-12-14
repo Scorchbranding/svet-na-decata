@@ -1,4 +1,27 @@
-.hero-shot { margin: 0; }
+.hero-shot { margin: 0; min-width: 0; max-width: 100%; }
+.kicker { max-width: 100%; flex-wrap: wrap; white-space: normal; }
+h1, h2, h3, p, li, figcaption, .panel, .plan, .offer-lead {
+  overflow-wrap: break-word;
+}
+.who-grid,
+.who-grid > *,
+.guide-picks,
+.guide-picks > *,
+.previews,
+.facts,
+.facts > *,
+.plans,
+.plans > *,
+.checkout,
+.checkout > *,
+.hero-grid,
+.hero-grid > *,
+.panel,
+.plan,
+.guide-pick {
+  min-width: 0;
+  max-width: 100%;
+}
 .hero-shot img {
   width: 100%;
   height: auto;
@@ -9,6 +32,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
+  width: 100%;
 }
 .previews figure {
   margin: 0;
@@ -93,12 +117,15 @@
     scroll-snap-type: x mandatory;
     gap: 12px;
     padding-bottom: 6px;
+    min-width: 0;
   }
   .previews figure {
     flex: 0 0 78%;
     scroll-snap-align: center;
+    min-width: 0;
   }
-  .who-grid, .guide-picks { grid-template-columns: 1fr 1fr; }
+  .who-grid { grid-template-columns: 1fr; }
+  .guide-picks { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {
   .guide-picks { grid-template-columns: 1fr; }
