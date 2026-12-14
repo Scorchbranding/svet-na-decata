@@ -117,6 +117,10 @@ test("only delivered komplet or BF door orders qualify", () => {
     productName: "652 комбинации — PDF + Печатена (BF 999)",
     fields: { "Пакет": "Дигитална + печатена", "Плаќање": "На врата", "Понуда": "BF 999", "Е-пошта": "bf@example.com" }
   })).plan, "bf");
+  assert.strictEqual(classify(order({
+    productName: "652 комбинации — PDF + Печатена (NY 999)",
+    fields: { "Пакет": "Дигитална + печатена", "Плаќање": "На врата", "Понуда": "NY 999", "Е-пошта": "ny@example.com" }
+  })).plan, "bf");
   assert.strictEqual(classify(order({ customFields: { __elsStatus: "во транспорт" } })).reason, "not-delivered");
   assert.strictEqual(classify(order({ customFields: { __courierDeliveredAt: "2026-11-20T12:00:00.000Z", __elsStatus: "" } })).ok, true);
   assert.strictEqual(classify(order({ customFields: { __elsStatus: "вратена", __courierDeliveredAt: "2026-11-20" } })).reason, "returned");
