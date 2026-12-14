@@ -3,8 +3,13 @@ const { pipeline } = require("stream/promises");
 const { json, stripeRequest, PLANS, isForeignSession } = require("../lib/orders");
 const { verifyCodToken, verifyShareToken } = require("../lib/pdf-tokens");
 const { validOrderId } = require("../lib/cod-pdf");
+const { guideBySlug, planById, blobFor, BLOB_HOST } = require("../lib/guides");
 
-const BLOB_URL = "https://axnyvclgzhkyx3k6.private.blob.vercel-storage.com/652-kombinacii.pdf";
+const BOOK_652 = {
+  key: "652-kombinacii.pdf",
+  filename: "652-kombinacii.pdf",
+  url: BLOB_HOST + "652-kombinacii.pdf"
+};
 
 function queryValue(req, key) {
   if (req.query && req.query[key] != null && req.query[key] !== "") {
@@ -28,14 +33,15 @@ function sessionId(req) {
   }
 }
 
-async function streamPdf(res) {
+async function streamPdf(res, file) {
+  const doc = file && file.url ? file : BOOK_652;
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) return json(res, 503, { error: "PDF-от сè уште не е подготвен." });
-  const upstream = await fetch(BLOB_URL, { headers: { Authorization: "Bearer " + token } });
+  const upstream = await fetch(doc.url, { headers: { Authorization: "Bearer " + token } });
   if (!upstream.ok || !upstream.body) return json(res, 502, { error: "PDF-от не може да се отвори. Пробај повторно." });
   res.statusCode = 200;
   res.setHeader("Content-Type", "application/pdf");
-  res.setHeader("Content-Disposition", "attachment; filename=\"652-kombinacii.pdf\"");
+  res.setHeader("Content-Disposition", "attachment; filename=\"" + doc.filename + "\"");
   res.setHeader("Cache-Control", "private, no-store");
   const length = upstream.headers.get("content-length");
   if (length) res.setHeader("Content-Length", length);
@@ -65,14 +71,16 @@ async function shareDownload(res, token) {
   }
 }
 
-async function codDownload(res, orderId, token) {
+async function codDownload(res, orderId, token, product) {
   res.setHeader("Cache-Control", "private, no-store");
   if (!validOrderId(orderId) || !token) return json(res, 400, { error: "Нема нарачка за овој PDF." });
+  const guide = product ? guideBySlug(product) : null;
+  if (product && !guide) return json(res, 400, { error: "Нема нарачка за овој PDF." });
   const secret = process.env.PDF_LINK_SECRET;
   if (!secret) return json(res, 503, { error: "PDF-от сè уште не е подготвен." });
-  if (!verifyCodToken(secret, orderId, token)) return json(res, 403, { error: "Овој линк не важи." });
+  if (!verifyCodToken(secret, orderId, token, guide ? guide.slug : "")) return json(res, 403, { error: "Овој линк не важи." });
   try {
-    await streamPdf(res);
+    await streamPdf(res, guide ? blobFor(guide) : null);
   } catch (error) {
     if (!res.headersSent) return json(res, 502, { error: "PDF-от не може да се отвори. Пробај повторно." });
   }
@@ -86,9 +94,19 @@ async function stripeDownload(req, res) {
 
   try {
     const session = await stripeRequest("checkout/sessions/" + id, null, "GET");
-    const plan = isForeignSession(session) ? null : PLANS[session.metadata && session.metadata.plan] || null;
+    if (isForeignSession(session) || session.payment_status !== "paid") {
+      return json(res, 403, { error: "Овој PDF е достапен по платена нарачка за дигитална верзија." });
+    }
+    const meta = session.metadata || {};
+    const guide = guideBySlug(meta.product);
+    const guidePlan = guide ? planById(meta.plan) : null;
+    if (guide && guidePlan && guidePlan.guide.slug === guide.slug && guidePlan.plan.digital) {
+      await streamPdf(res, blobFor(guide));
+      return;
+    }
+    const plan = PLANS[meta.plan] || null;
     const digital = plan && (plan.id === "pdf" || plan.id === "komplet");
-    if (session.payment_status !== "paid" || !digital) {
+    if (!digital) {
       return json(res, 403, { error: "Овој PDF е достапен по платена нарачка за дигитална верзија." });
     }
     await streamPdf(res);
@@ -103,6 +121,6 @@ module.exports = async function handler(req, res) {
   const order = queryValue(req, "order");
   const token = queryValue(req, "t");
   if (share) return shareDownload(res, share);
-  if (order || token) return codDownload(res, order, token);
+  if (order || token) return codDownload(res, order, token, queryValue(req, "product"));
   return stripeDownload(req, res);
 };

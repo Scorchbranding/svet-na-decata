@@ -1,0 +1,105 @@
+.hero-shot { margin: 0; }
+.hero-shot img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 28px 40px rgba(36, 28, 22, 0.18));
+}
+.previews {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.previews figure {
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.previews img {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #f7f1e8;
+}
+.previews figcaption {
+  padding: 12px 14px 14px;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+.who-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 14px;
+}
+.who-grid ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+.who-grid li { color: var(--muted); }
+.offer-lead {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px 20px;
+  margin: 0 0 16px;
+}
+.offer-lead p { margin: 0; }
+.offer-lead strong { font-family: var(--serif); font-size: 1.35rem; }
+.guide-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.guide-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 12px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 10px 24px rgba(36, 28, 22, 0.04);
+}
+.guide-pick img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #f6f0e6;
+  border-radius: 14px;
+}
+.guide-pick strong {
+  font-family: var(--serif);
+  font-weight: 560;
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.guide-pick span { color: var(--muted); font-size: 14px; }
+.guide-pick em {
+  font-style: normal;
+  color: var(--clay);
+  font-weight: 650;
+  font-size: 14px;
+}
+.plan .was { display: block; margin-top: 4px; }
+
+@media (max-width: 900px) {
+  .hero-grid { display: flex; flex-direction: column; }
+  .hero-shot { order: -1; max-width: 260px; margin: 0 auto 8px; }
+  .previews {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding-bottom: 6px;
+  }
+  .previews figure {
+    flex: 0 0 78%;
+    scroll-snap-align: center;
+  }
+  .who-grid, .guide-picks { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .guide-picks { grid-template-columns: 1fr; }
+}
